@@ -51,6 +51,9 @@ const DiscoverTv = () => {
   const preparedFilters = prepareFilterValues(router.query);
   const updateQueryParams = useUpdateQueryParams({});
 
+  const { hideAvailable, hideRequested, hideBlocklisted, ...apiFilters } =
+    preparedFilters;
+
   const {
     isLoadingInitialData,
     isEmpty,
@@ -59,9 +62,15 @@ const DiscoverTv = () => {
     titles,
     fetchMore,
     error,
-  } = useDiscover<TvResult, never, FilterOptions>('/api/v1/discover/tv', {
-    ...preparedFilters,
-  });
+  } = useDiscover<TvResult, never, FilterOptions>(
+    '/api/v1/discover/tv',
+    apiFilters,
+    {
+      forceHideAvailable: !!hideAvailable,
+      forceHideRequested: !!hideRequested,
+      forceHideBlocklisted: !!hideBlocklisted,
+    }
+  );
 
   if (error) {
     return <ErrorPage statusCode={500} />;

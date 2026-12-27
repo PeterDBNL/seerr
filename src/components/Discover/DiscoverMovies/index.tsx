@@ -51,6 +51,9 @@ const DiscoverMovies = () => {
 
   const preparedFilters = prepareFilterValues(router.query);
 
+  const { hideAvailable, hideRequested, hideBlocklisted, ...apiFilters } =
+    preparedFilters;
+
   const {
     isLoadingInitialData,
     isEmpty,
@@ -61,7 +64,12 @@ const DiscoverMovies = () => {
     error,
   } = useDiscover<MovieResult, unknown, FilterOptions>(
     '/api/v1/discover/movies',
-    preparedFilters
+    apiFilters,
+    {
+      forceHideAvailable: !!hideAvailable,
+      forceHideRequested: !!hideRequested,
+      forceHideBlocklisted: !!hideBlocklisted,
+    }
   );
   const [showFilters, setShowFilters] = useState(false);
 

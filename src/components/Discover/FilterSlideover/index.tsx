@@ -1,5 +1,6 @@
 import Button from '@app/components/Common/Button';
 import MultiRangeSlider from '@app/components/Common/MultiRangeSlider';
+import SlideCheckbox from '@app/components/Common/SlideCheckbox';
 import SlideOver from '@app/components/Common/SlideOver';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import { countActiveFilters } from '@app/components/Discover/constants';
@@ -45,6 +46,10 @@ const messages = defineMessages('components.Discover.FilterSlideover', {
   voteCount: 'Number of votes between {minValue} and {maxValue}',
   status: 'Status',
   certification: 'Content Rating',
+  visibility: 'Visibility',
+  hideAvailable: 'Hide Available Media',
+  hideRequested: 'Hide Requested Media',
+  hideBlocklisted: 'Hide Blocklisted Items',
 });
 
 type FilterSlideoverProps = {
@@ -80,6 +85,27 @@ const FilterSlideover = ({
       onClose={() => onClose()}
     >
       <div className="flex flex-col space-y-4">
+        <div>
+          <div className="mb-2 text-lg font-semibold">
+            {intl.formatMessage(messages.visibility)}
+          </div>
+          {(['hideAvailable', 'hideRequested', 'hideBlocklisted'] as const).map(
+            (key) => (
+              <div key={key} className="flex items-center justify-between py-1">
+                <span>{intl.formatMessage(messages[key])}</span>
+                <SlideCheckbox
+                  checked={!!currentFilters[key]}
+                  onClick={() =>
+                    updateQueryParams(
+                      key,
+                      currentFilters[key] ? undefined : 'true'
+                    )
+                  }
+                />
+              </div>
+            )
+          )}
+        </div>
         <div>
           <div className="mb-2 text-lg font-semibold">
             {intl.formatMessage(

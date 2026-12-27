@@ -59,7 +59,15 @@ const useDiscover = <
 >(
   endpoint: string,
   options?: O,
-  { hideAvailable = true, hideBlocklisted = true, hideRequested = true } = {}
+  {
+    hideAvailable = true,
+    hideBlocklisted = true,
+    hideRequested = true,
+    // Per-page filters, applied even when the global setting is off
+    forceHideAvailable = false,
+    forceHideBlocklisted = false,
+    forceHideRequested = false,
+  } = {}
 ): DiscoverResult<T, S> => {
   const settings = useSettings();
   const { hasPermission } = useUser();
@@ -122,7 +130,10 @@ const useDiscover = <
     return [...a, ...results];
   }, [] as T[]);
 
-  if (settings.currentSettings.hideAvailable && hideAvailable) {
+  if (
+    forceHideAvailable ||
+    (settings.currentSettings.hideAvailable && hideAvailable)
+  ) {
     titles = titles.filter(
       (i) =>
         !(i.mediaType === 'movie' || i.mediaType === 'tv') ||
@@ -132,9 +143,10 @@ const useDiscover = <
   }
 
   if (
-    settings.currentSettings.hideBlocklisted &&
-    hideBlocklisted &&
-    hasPermission(Permission.MANAGE_BLOCKLIST)
+    forceHideBlocklisted ||
+    (settings.currentSettings.hideBlocklisted &&
+      hideBlocklisted &&
+      hasPermission(Permission.MANAGE_BLOCKLIST))
   ) {
     titles = titles.filter(
       (i) =>
@@ -143,7 +155,10 @@ const useDiscover = <
     );
   }
 
-  if (settings.currentSettings.hideRequested && hideRequested) {
+  if (
+    forceHideRequested ||
+    (settings.currentSettings.hideRequested && hideRequested)
+  ) {
     titles = titles.filter((i) => {
       if (i.mediaType !== 'movie' && i.mediaType !== 'tv') {
         return true;

@@ -1,0 +1,32 @@
+# Fork only: builds the patched image and publishes it to ghcr.io.
+# Uses plain docker commands, so it needs no third-party actions.
+name: My Seerr image
+
+on:
+  push:
+    branches:
+      - visibility-filters
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push
+        run: |
+          docker buildx create --use
+          docker buildx build \
+            --platform linux/amd64 \
+            --build-arg COMMIT_TAG="$GITHUB_SHA" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --tag ghcr.io/peterdbnl/seerr:3.5.2-filters \
+            --push \
+            "https://github.com/$GITHUB_REPOSITORY.git#$GITHUB_SHA"

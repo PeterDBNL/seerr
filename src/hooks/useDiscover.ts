@@ -158,7 +158,12 @@ const useDiscover = <
         return true;
       }
 
-      return !i.mediaInfo?.hasActiveRequest;
+      return !(
+        i.mediaInfo?.hasActiveRequest ||
+        (filters.hideRequested &&
+          (i.mediaInfo?.status === MediaStatus.PENDING ||
+            i.mediaInfo?.status === MediaStatus.PROCESSING))
+      );
     });
   }
 

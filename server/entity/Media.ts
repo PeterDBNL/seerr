@@ -63,11 +63,7 @@ class Media {
         items.some((i) => i.tmdbId === m.tmdbId && i.mediaType === m.mediaType)
       );
 
-      if (
-        includeActiveRequest &&
-        getSettings().main.hideRequested &&
-        relatedMedia.length > 0
-      ) {
+      if (includeActiveRequest && relatedMedia.length > 0) {
         const activeRequestMediaIds = await mediaRepository
           .createQueryBuilder('media')
           .select('media.id', 'id')

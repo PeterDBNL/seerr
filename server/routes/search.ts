@@ -38,7 +38,8 @@ searchRoutes.get('/', async (req, res, next) => {
       results.results.map((result) => ({
         tmdbId: result.id,
         mediaType: result.media_type,
-      }))
+      })),
+      { includeActiveRequest: true }
     );
 
     return res.status(200).json({

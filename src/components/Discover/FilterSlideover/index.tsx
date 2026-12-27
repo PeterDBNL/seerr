@@ -1,9 +1,9 @@
 import Button from '@app/components/Common/Button';
 import MultiRangeSlider from '@app/components/Common/MultiRangeSlider';
-import SlideCheckbox from '@app/components/Common/SlideCheckbox';
 import SlideOver from '@app/components/Common/SlideOver';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import { countActiveFilters } from '@app/components/Discover/constants';
+import { VisibilityToggles } from '@app/components/Discover/VisibilityFilters';
 import LanguageSelector from '@app/components/LanguageSelector';
 import {
   CompanySelector,
@@ -18,6 +18,7 @@ import {
   useBatchUpdateQueryParams,
   useUpdateQueryParams,
 } from '@app/hooks/useUpdateQueryParams';
+import useVisibilityFilters from '@app/hooks/useVisibilityFilters';
 import defineMessages from '@app/utils/defineMessages';
 import { XCircleIcon } from '@heroicons/react/24/outline';
 import Datepicker from '@seerr-team/react-tailwindcss-datepicker';
@@ -46,10 +47,6 @@ const messages = defineMessages('components.Discover.FilterSlideover', {
   voteCount: 'Number of votes between {minValue} and {maxValue}',
   status: 'Status',
   certification: 'Content Rating',
-  visibility: 'Visibility',
-  hideAvailable: 'Hide Available Media',
-  hideRequested: 'Hide Requested Media',
-  hideBlocklisted: 'Hide Blocklisted Items',
 });
 
 type FilterSlideoverProps = {
@@ -67,6 +64,7 @@ const FilterSlideover = ({
 }: FilterSlideoverProps) => {
   const intl = useIntl();
   const { currentSettings } = useSettings();
+  const visibility = useVisibilityFilters();
   const updateQueryParams = useUpdateQueryParams({});
   const batchUpdateQueryParams = useBatchUpdateQueryParams({});
 
@@ -80,32 +78,12 @@ const FilterSlideover = ({
       show={show}
       title={intl.formatMessage(messages.filters)}
       subText={intl.formatMessage(messages.activefilters, {
-        count: countActiveFilters(currentFilters),
+        count: countActiveFilters(currentFilters) + visibility.count,
       })}
       onClose={() => onClose()}
     >
       <div className="flex flex-col space-y-4">
-        <div>
-          <div className="mb-2 text-lg font-semibold">
-            {intl.formatMessage(messages.visibility)}
-          </div>
-          {(['hideAvailable', 'hideRequested', 'hideBlocklisted'] as const).map(
-            (key) => (
-              <div key={key} className="flex items-center justify-between py-1">
-                <span>{intl.formatMessage(messages[key])}</span>
-                <SlideCheckbox
-                  checked={!!currentFilters[key]}
-                  onClick={() =>
-                    updateQueryParams(
-                      key,
-                      currentFilters[key] ? undefined : 'true'
-                    )
-                  }
-                />
-              </div>
-            )
-          )}
-        </div>
+        <VisibilityToggles />
         <div>
           <div className="mb-2 text-lg font-semibold">
             {intl.formatMessage(
@@ -386,7 +364,9 @@ const FilterSlideover = ({
         <div className="pt-4">
           <Button
             className="w-full"
-            disabled={Object.keys(currentFilters).length === 0}
+            disabled={
+              Object.keys(currentFilters).length === 0 && !visibility.count
+            }
             onClick={() => {
               const copyCurrent = Object.assign({}, currentFilters);
               (
@@ -395,6 +375,7 @@ const FilterSlideover = ({
                 copyCurrent[k] = undefined;
               });
               batchUpdateQueryParams(copyCurrent);
+              visibility.clear();
               onClose();
             }}
           >

@@ -12,6 +12,7 @@ import RecentRequestsSlider from '@app/components/Discover/RecentRequestsSlider'
 import RecentlyAddedSlider from '@app/components/Discover/RecentlyAddedSlider';
 import StudioSlider from '@app/components/Discover/StudioSlider';
 import TvGenreSlider from '@app/components/Discover/TvGenreSlider';
+import VisibilityButton from '@app/components/Discover/VisibilityFilters';
 import { sliderTitles } from '@app/components/Discover/constants';
 import MediaSlider from '@app/components/MediaSlider';
 import { encodeURIExtraParams } from '@app/hooks/useDiscover';
@@ -208,6 +209,7 @@ const Discover = () => {
           </Transition>
         </>
       )}
+      {!isEditing && <VisibilityButton />}
       {(isEditing ? sliders : discoverData)?.map((slider, index) => {
         let sliderComponent: React.ReactNode;
 

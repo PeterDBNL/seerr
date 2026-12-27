@@ -1,3 +1,4 @@
+import VisibilityButton from '@app/components/Discover/VisibilityFilters';
 import PersonCard from '@app/components/PersonCard';
 import TitleCard from '@app/components/TitleCard';
 import TmdbTitleCard from '@app/components/TitleCard/TmdbTitleCard';
@@ -22,6 +23,7 @@ type ListViewProps = {
   isReachingEnd?: boolean;
   onScrollBottom: () => void;
   mutateParent?: () => void;
+  hideVisibilityButton?: boolean;
 };
 
 const ListView = ({
@@ -32,6 +34,7 @@ const ListView = ({
   isReachingEnd,
   plexItems,
   mutateParent,
+  hideVisibilityButton = false,
 }: ListViewProps) => {
   const intl = useIntl();
   const { hasPermission } = useUser();
@@ -44,6 +47,7 @@ const ListView = ({
 
   return (
     <>
+      {!hideVisibilityButton && <VisibilityButton />}
       {isEmpty && (
         <div className="mt-64 w-full text-center text-2xl text-gray-400">
           {intl.formatMessage(globalMessages.noresults)}

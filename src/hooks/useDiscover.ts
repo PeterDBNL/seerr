@@ -6,6 +6,7 @@ import { useIntl } from 'react-intl';
 import useSWRInfinite from 'swr/infinite';
 import useSettings from './useSettings';
 import { Permission, useUser } from './useUser';
+import useVisibilityFilters from './useVisibilityFilters';
 
 export interface BaseSearchResult<T> {
   page: number;
@@ -59,17 +60,10 @@ const useDiscover = <
 >(
   endpoint: string,
   options?: O,
-  {
-    hideAvailable = true,
-    hideBlocklisted = true,
-    hideRequested = true,
-    // Per-page filters, applied even when the global setting is off
-    forceHideAvailable = false,
-    forceHideBlocklisted = false,
-    forceHideRequested = false,
-  } = {}
+  { hideAvailable = true, hideBlocklisted = true, hideRequested = true } = {}
 ): DiscoverResult<T, S> => {
   const settings = useSettings();
+  const { filters } = useVisibilityFilters();
   const { hasPermission } = useUser();
   const { addToast } = useToasts();
   const intl = useIntl();
@@ -131,7 +125,7 @@ const useDiscover = <
   }, [] as T[]);
 
   if (
-    forceHideAvailable ||
+    filters.hideAvailable ||
     (settings.currentSettings.hideAvailable && hideAvailable)
   ) {
     titles = titles.filter(
@@ -143,7 +137,7 @@ const useDiscover = <
   }
 
   if (
-    forceHideBlocklisted ||
+    filters.hideBlocklisted ||
     (settings.currentSettings.hideBlocklisted &&
       hideBlocklisted &&
       hasPermission(Permission.MANAGE_BLOCKLIST))
@@ -156,7 +150,7 @@ const useDiscover = <
   }
 
   if (
-    forceHideRequested ||
+    filters.hideRequested ||
     (settings.currentSettings.hideRequested && hideRequested)
   ) {
     titles = titles.filter((i) => {

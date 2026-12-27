@@ -2,14 +2,15 @@ import Button from '@app/components/Common/Button';
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
 import PageTitle from '@app/components/Common/PageTitle';
+import FilterSlideover from '@app/components/Discover/FilterSlideover';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import {
   countActiveFilters,
   prepareFilterValues,
 } from '@app/components/Discover/constants';
-import FilterSlideover from '@app/components/Discover/FilterSlideover';
 import useDiscover from '@app/hooks/useDiscover';
 import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
+import useVisibilityFilters from '@app/hooks/useVisibilityFilters';
 import ErrorPage from '@app/pages/_error';
 import defineMessages from '@app/utils/defineMessages';
 import { BarsArrowDownIcon, FunnelIcon } from '@heroicons/react/24/solid';
@@ -50,9 +51,7 @@ const DiscoverMovies = () => {
   const updateQueryParams = useUpdateQueryParams({});
 
   const preparedFilters = prepareFilterValues(router.query);
-
-  const { hideAvailable, hideRequested, hideBlocklisted, ...apiFilters } =
-    preparedFilters;
+  const { count: visibilityCount } = useVisibilityFilters();
 
   const {
     isLoadingInitialData,
@@ -64,12 +63,7 @@ const DiscoverMovies = () => {
     error,
   } = useDiscover<MovieResult, unknown, FilterOptions>(
     '/api/v1/discover/movies',
-    apiFilters,
-    {
-      forceHideAvailable: !!hideAvailable,
-      forceHideRequested: !!hideRequested,
-      forceHideBlocklisted: !!hideBlocklisted,
-    }
+    preparedFilters
   );
   const [showFilters, setShowFilters] = useState(false);
 
@@ -133,7 +127,7 @@ const DiscoverMovies = () => {
               <FunnelIcon />
               <span>
                 {intl.formatMessage(messages.activefilters, {
-                  count: countActiveFilters(preparedFilters),
+                  count: countActiveFilters(preparedFilters) + visibilityCount,
                 })}
               </span>
             </Button>
@@ -141,6 +135,7 @@ const DiscoverMovies = () => {
         </div>
       </div>
       <ListView
+        hideVisibilityButton
         items={titles}
         isEmpty={isEmpty}
         isLoading={

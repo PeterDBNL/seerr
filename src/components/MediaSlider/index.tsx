@@ -4,6 +4,7 @@ import Slider from '@app/components/Slider';
 import TitleCard from '@app/components/TitleCard';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
+import useVisibilityFilters from '@app/hooks/useVisibilityFilters';
 import { ArrowRightCircleIcon } from '@heroicons/react/24/outline';
 import { MediaStatus } from '@server/constants/media';
 import { Permission } from '@server/lib/permissions';
@@ -43,6 +44,7 @@ const MediaSlider = ({
   onNewTitles,
 }: MediaSliderProps) => {
   const settings = useSettings();
+  const { filters } = useVisibilityFilters();
   const { hasPermission } = useUser();
   const { data, error, setSize, size } = useSWRInfinite<MixedResult>(
     (pageIndex: number, previousPageData: MixedResult | null) => {
@@ -65,7 +67,7 @@ const MediaSlider = ({
     [] as (MovieResult | TvResult | PersonResult)[]
   );
 
-  if (settings.currentSettings.hideAvailable) {
+  if (filters.hideAvailable || settings.currentSettings.hideAvailable) {
     titles = titles.filter(
       (i) =>
         !(i.mediaType === 'movie' || i.mediaType === 'tv') ||
@@ -74,7 +76,7 @@ const MediaSlider = ({
     );
   }
 
-  if (settings.currentSettings.hideBlocklisted) {
+  if (filters.hideBlocklisted || settings.currentSettings.hideBlocklisted) {
     titles = titles.filter(
       (i) =>
         !(i.mediaType === 'movie' || i.mediaType === 'tv') ||
@@ -82,7 +84,7 @@ const MediaSlider = ({
     );
   }
 
-  if (settings.currentSettings.hideRequested) {
+  if (filters.hideRequested || settings.currentSettings.hideRequested) {
     titles = titles.filter((i) => {
       if (i.mediaType !== 'movie' && i.mediaType !== 'tv') {
         return true;

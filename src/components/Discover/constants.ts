@@ -115,9 +115,6 @@ export const QueryFilterOptions = z.object({
   certificationLte: z.string().optional(),
   certificationCountry: z.string().optional(),
   certificationMode: z.enum(['exact', 'range']).optional(),
-  hideAvailable: z.enum(['true']).optional(),
-  hideRequested: z.enum(['true']).optional(),
-  hideBlocklisted: z.enum(['true']).optional(),
 });
 
 export type FilterOptions = z.infer<typeof QueryFilterOptions>;
@@ -227,18 +224,6 @@ export const prepareFilterValues = (
     filterValues.certificationMode = 'exact';
   } else if (values.certificationGte || values.certificationLte) {
     filterValues.certificationMode = 'range';
-  }
-
-  if (values.hideAvailable) {
-    filterValues.hideAvailable = values.hideAvailable;
-  }
-
-  if (values.hideRequested) {
-    filterValues.hideRequested = values.hideRequested;
-  }
-
-  if (values.hideBlocklisted) {
-    filterValues.hideBlocklisted = values.hideBlocklisted;
   }
 
   return filterValues;
